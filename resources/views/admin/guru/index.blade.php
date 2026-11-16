@@ -11,14 +11,15 @@
         </div>
     </div>
     <div class="table-responsive"><table class="table table-hover" data-testid="guru-table">
-        <thead><tr><th>NIP</th><th>Nama</th><th>L/P</th><th>Telepon</th><th>Mengajar</th><th>Wali Kelas</th><th></th></tr></thead>
+        <thead><tr><th>NIP</th><th>Nama</th><th>L/P</th><th>Telepon</th><th>Mengajar</th><th>Wali Kelas</th><th>Ekstrakurikuler</th><th></th></tr></thead>
         <tbody>
         @forelse($items as $it)
             <tr><td class="font-monospace small">{{ $it->nip }}</td><td class="fw-semibold">{{ $it->nama }}</td><td>{{ $it->jenis_kelamin }}</td><td>{{ $it->telepon ?? '-' }}</td>
                 <td>{{ $it->pengajars_count }} mapel</td><td>{{ $it->kelasWali->pluck('nama')->join(', ') ?: '-' }}</td>
+                <td>@forelse($it->ekstrakurikulers as $e)<span class="badge text-bg-light border me-1">{{ $e->nama }}</span>@empty - @endforelse</td>
                 <td>@include('partials.actions', ['edit' => route('admin.guru.edit', $it), 'delete' => route('admin.guru.destroy', $it), 'tid' => 'guru-'.$it->id])</td></tr>
         @empty
-            <tr><td colspan="7" class="text-center text-muted py-4">Belum ada data.</td></tr>
+            <tr><td colspan="8" class="text-center text-muted py-4">Belum ada data.</td></tr>
         @endforelse
         </tbody>
     </table></div>

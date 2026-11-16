@@ -12,7 +12,7 @@ class GuruController extends Controller
 {
     public function index(Request $request)
     {
-        $items = Guru::with('kelasWali')->withCount('pengajars')
+        $items = Guru::with(['kelasWali', 'ekstrakurikulers'])->withCount('pengajars')
             ->when($request->q, fn ($q, $s) => $q->where('nama', 'like', "%$s%")->orWhere('nip', 'like', "%$s%"))
             ->orderBy('nama')->paginate(15)->withQueryString();
 
