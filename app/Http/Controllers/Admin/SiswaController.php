@@ -15,7 +15,8 @@ class SiswaController extends Controller
 {
     public function index(Request $request)
     {
-        $items = $this->query($request)->paginate(20)->withQueryString();
+        $perPage = in_array((int) $request->per_page, [10, 20, 50, 100], true) ? (int) $request->per_page : 20;
+        $items = $this->query($request)->paginate($perPage)->withQueryString();
         $kelas = Kelas::orderBy('nama')->get();
 
         return view('admin.siswa.index', compact('items', 'kelas'));
@@ -69,6 +70,49 @@ class SiswaController extends Controller
         $kelas = $siswa->kelas?->nama ?? ucfirst($siswa->status);
 
         return redirect()->route('admin.siswa.index')->with('success', "Data siswa diperbarui, {$siswa->nama} ({$kelas}).");
+    }
+
+    // Ubah status banyak siswa sekaligus (Aktif / Lulus / Pindah). Logikanya sama dengan Edit Siswa.
+    public function statusMassal(Request $request)
+    {
+        $data = $request->validate([
+            'status' => 'required|in:aktif,lulus,pindah',
+            'kelas_id' => 'nullable|required_if:status,aktif|exists:kelas,id',
+            'tahun_lulus' => 'nullable|integer|min:2000|max:2100',
+            'ids' => 'nullable|array',
+            'ids.*' => 'integer|exists:siswas,id',
+        ], ['kelas_id.required_if' => 'Pilih kelas tujuan untuk status Aktif.']);
+
+        if ($request->boolean('semua_hasil')) {
+            $filter = ['kelas_id' => $request->f_kelas_id, 'status' => $request->f_status, 'q' => $request->f_q];
+            if (! array_filter($filter)) {
+                return back()->with('error', 'Terapkan ke semua hasil hanya bisa dipakai bila filter (kelas/status/pencarian) sudah dipilih.');
+            }
+            $siswas = $this->query(new Request($filter))->get();
+        } else {
+            if (empty($data['ids'])) {
+                return back()->with('error', 'Pilih minimal satu siswa dengan mencentang kotak di tabel.');
+            }
+            $siswas = Siswa::with('kelas')->whereIn('id', $data['ids'])->get();
+        }
+        if ($siswas->isEmpty()) {
+            return back()->with('error', 'Tidak ada siswa yang diubah.');
+        }
+
+        $perubahan = $data['status'] === 'aktif'
+            ? ['status' => 'aktif', 'kelas_id' => $data['kelas_id'], 'tahun_lulus' => null]
+            : ['status' => $data['status'], 'kelas_id' => null, 'tahun_lulus' => $data['status'] === 'lulus' ? ($data['tahun_lulus'] ?? null) : null];
+
+        $ids = $siswas->pluck('id');
+        DB::transaction(function () use ($siswas, $ids, $perubahan) {
+            RiwayatKelas::bekukan($siswas);
+            Siswa::whereIn('id', $ids)->update($perubahan);
+        });
+        RiwayatKelas::sinkron(Siswa::with('kelas')->whereIn('id', $ids)->get());
+
+        $label = ['aktif' => 'Aktif', 'lulus' => 'Lulus', 'pindah' => 'Pindah/Keluar'][$data['status']];
+
+        return back()->with('success', "Status {$ids->count()} siswa diubah menjadi {$label}.");
     }
 
     public function destroy(Siswa $siswa)

@@ -32,6 +32,7 @@ Route::middleware('auth')->group(function () {
         Route::post('siswa/import', [Admin\SiswaController::class, 'import'])->name('siswa.import');
         Route::get('siswa/import/template', [Admin\SiswaController::class, 'template'])->name('siswa.import.template');
         Route::get('siswa/export', [Admin\SiswaController::class, 'export'])->name('siswa.export');
+        Route::post('siswa/status-massal', [Admin\SiswaController::class, 'statusMassal'])->name('siswa.status-massal');
         Route::resource('siswa', Admin\SiswaController::class)->except('show');
         Route::get('kenaikan-kelas', [Admin\KenaikanController::class, 'index'])->name('kenaikan.index');
         Route::post('kenaikan-kelas', [Admin\KenaikanController::class, 'proses'])->name('kenaikan.proses');
@@ -58,13 +59,12 @@ Route::middleware('auth')->group(function () {
         Route::get('/wali-kelas/{kelas}/rekap', [WaliKelasController::class, 'rekap'])->name('wali.rekap');
 
         // Chat pribadi khusus admin & guru.
-                // Pesan pribadi khusus admin & guru.
-        Route::get('/pesan-pribadi', [ChatController::class, 'index'])->name('chat.index');
-        Route::get('/pesan-pribadi/kontak', [ChatController::class, 'kontak'])->name('chat.kontak');
-        Route::get('/pesan-pribadi/belum-dibaca', [ChatController::class, 'belumDibaca'])->name('chat.belum');
-        Route::get('/pesan-pribadi/{lawan}/pesan', [ChatController::class, 'pesan'])->name('chat.pesan');
-        Route::post('/pesan-pribadi/{lawan}/pesan', [ChatController::class, 'kirim'])->middleware('throttle:60,1')->name('chat.kirim');
-        });
+        Route::get('/chat', [ChatController::class, 'index'])->name('chat.index');
+        Route::get('/chat/kontak', [ChatController::class, 'kontak'])->name('chat.kontak');
+        Route::get('/chat/belum-dibaca', [ChatController::class, 'belumDibaca'])->name('chat.belum');
+        Route::get('/chat/{lawan}/pesan', [ChatController::class, 'pesan'])->name('chat.pesan');
+        Route::post('/chat/{lawan}/pesan', [ChatController::class, 'kirim'])->middleware('throttle:60,1')->name('chat.kirim');
+    });
 
     Route::get('/rapor-saya', [RaporController::class, 'saya'])->middleware('role:siswa')->name('rapor.saya');
     Route::get('/rapor/{siswa}/cetak', [RaporController::class, 'cetak'])->name('rapor.cetak');

@@ -12,6 +12,12 @@
     .rapor-box { border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin-bottom:20px; }
     .rapor-catatan { text-align:center; }
     .rapor-absen { width:50%; } .rapor-absen td { text-align:left; }
+    /* Responsif: tabel nilai bisa digeser ke samping di HP, header menyesuaikan lebar layar. */
+    .rapor-table:not(.rapor-absen) { min-width:540px; }
+    @media (max-width: 575px) {
+        .panel-head { flex-wrap:wrap; gap:10px; }
+        .rapor-absen { width:100%; }
+    }
 </style>
 <div class="panel">
     <div class="panel-head">
@@ -23,6 +29,6 @@
             <a href="{{ route('rapor.cetak', ['siswa' => $siswa, 'ta' => $ta->id]) }}" target="_blank" class="btn btn-primary text-nowrap" data-testid="cetak-rapor-saya-btn"><i class="bi bi-printer me-1"></i>Cetak Rapor</a>
         </div>
     </div>
-    @include('rapor._body')
+    <div class="table-responsive">@include('rapor._body')</div>
 </div>
 @endsection
