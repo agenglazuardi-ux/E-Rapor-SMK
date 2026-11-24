@@ -37,7 +37,7 @@ class WaliKelasController extends Controller
         $genap = $ta->semester === 'Genap';
         $tingkatTujuan = self::TINGKAT_BERIKUTNYA[$kelas->tingkat] ?? null;
         $tujuanList = ($genap && $tingkatTujuan)
-            ? Kelas::with('jurusan')->where('tingkat', $tingkatTujuan)->orderBy('nama')->get()
+            ? Kelas::with('jurusan')->where('tingkat', $tingkatTujuan)->where('jurusan_id', $kelas->jurusan_id)->orderBy('nama')->get()
             : collect();
 
         return view('wali.absensi', compact('kelas', 'ta', 'siswas', 'rapors', 'genap', 'tingkatTujuan', 'tujuanList'));
@@ -64,7 +64,7 @@ class WaliKelasController extends Controller
         $keputusan = [];
         if ($genap) {
             $tingkatTujuan = self::TINGKAT_BERIKUTNYA[$kelas->tingkat] ?? null;
-            $namaTujuan = $tingkatTujuan ? Kelas::where('tingkat', $tingkatTujuan)->pluck('nama')->all() : [];
+            $namaTujuan = $tingkatTujuan ? Kelas::where('tingkat', $tingkatTujuan)->where('jurusan_id', $kelas->jurusan_id)->pluck('nama')->all() : [];
             $errors = [];
             foreach ($request->input('data', []) as $siswaId => $row) {
                 $s = $siswas[(int) $siswaId] ?? null;

@@ -20,7 +20,7 @@
 </div>
 
 @if($asal)
-<form method="POST" action="{{ route('admin.kenaikan.proses') }}" data-testid="kenaikan-form" onsubmit="return confirm('Proses kenaikan kelas untuk siswa yang dicentang?')">
+<form method="POST" action="{{ route('admin.kenaikan.proses') }}" data-testid="kenaikan-form" onsubmit="return konfirmasiKenaikan()">
     @csrf
     <input type="hidden" name="kelas_asal" value="{{ $asal->id }}">
     <div class="panel">
@@ -85,7 +85,7 @@
         <div class="row g-3 align-items-end">
             <div class="col-md-5">
                 <label class="form-label">Kelas Tujuan</label>
-                <select name="tujuan" class="form-select" required data-testid="kenaikan-tujuan-select" onchange="document.getElementById('salin-wrap').style.display = this.value === 'lulus' ? 'none' : ''; terapkanTujuan(this.value)">
+                <select name="tujuan" class="form-select" required data-testid="kenaikan-tujuan-select" onchange="document.getElementById('salin-wrap').style.display = this.value === 'lulus' ? 'none' : ''; terapkanTujuan(this.value); peringatanTujuan()">
                     <option value="">- Pilih -</option>
                     @if($asal->tingkat === 'XII')
                         <option value="lulus" @selected($preTujuan === 'lulus')>LULUS (Alumni)</option>
@@ -93,11 +93,12 @@
                     @php
                         $tingkatTujuan = ['X' => 'XI', 'XI' => 'XII'][$asal->tingkat] ?? null;
                     @endphp
-                    @foreach($kelasList->where('id', '!=', $asal->id)->where('tingkat', $tingkatTujuan) as $k)
-                        <option value="{{ $k->id }}" @selected((string) $preTujuan === (string) $k->id)>{{ $k->nama }} · {{ $k->jurusan->kode }} · Wali: {{ $k->waliKelas?->nama ?? '-' }}</option>
+                    @foreach($kelasList->where('id', '!=', $asal->id)->where('tingkat', $tingkatTujuan)->where('jurusan_id', $asal->jurusan_id) as $k)
+                        <option value="{{ $k->id }}" data-jumlah="{{ $k->siswas_count }}" data-nama="{{ $k->nama }}" @selected((string) $preTujuan === (string) $k->id)>{{ $k->nama }} · {{ $k->jurusan->kode }} · {{ $k->siswas_count }} siswa · Wali: {{ $k->waliKelas?->nama ?? '-' }}</option>
                     @endforeach
                 </select>
-                <small class="text-muted">@if($tingkatTujuan)Hanya kelas tingkat {{ $tingkatTujuan }} yang ditampilkan. @endif Kelas tujuan belum ada? Buat dulu di menu <a href="{{ route('admin.kelas.create') }}">Kelas & Wali</a>.</small>
+                <div id="peringatan-tujuan" class="alert alert-warning py-2 small mt-2 mb-0" style="display:none" data-testid="kenaikan-peringatan-tujuan"></div>
+                <small class="text-muted">@if($tingkatTujuan)Hanya kelas tingkat {{ $tingkatTujuan }} jurusan {{ $asal->jurusan?->kode }} yang ditampilkan. @endif Kelas tujuan belum ada? Buat dulu di menu <a href="{{ route('admin.kelas.create') }}">Kelas & Wali</a>.</small>
             </div>
             <div class="col-md-7" id="salin-wrap" @if($asal->tingkat === 'XII') style="display:none" @endif>
                 <div class="form-check">
@@ -111,6 +112,27 @@
 </form>
 <script>
 // Centang ulang siswa yang diputuskan naik/lulus sesuai kelas tujuan yang dipilih (hanya bila wali kelas sudah memutuskan).
+function opsiTujuan() {
+    var sel = document.querySelector('[name=tujuan]');
+    return sel && sel.selectedIndex > 0 ? sel.options[sel.selectedIndex] : null;
+}
+// Peringatan bila kelas tujuan masih berisi siswa (kelas di atasnya belum diproses lebih dulu).
+function peringatanTujuan() {
+    var box = document.getElementById('peringatan-tujuan'), o = opsiTujuan();
+    var n = o ? parseInt(o.dataset.jumlah || '0', 10) : 0;
+    if (n > 0) {
+        box.innerHTML = '<i class="bi bi-exclamation-triangle me-1"></i><b>' + o.dataset.nama + ' masih berisi ' + n + ' siswa.</b> ' +
+            'Jika mereka bukan siswa yang tinggal kelas, proses dulu kelas di atasnya (XII → lulus, XI → XII) agar kelas ini kosong dan siswa tidak bercampur.';
+        box.style.display = '';
+    } else { box.style.display = 'none'; }
+}
+function konfirmasiKenaikan() {
+    var o = opsiTujuan(), n = o ? parseInt(o.dataset.jumlah || '0', 10) : 0;
+    var teks = 'Proses kenaikan kelas untuk siswa yang dicentang?';
+    if (n > 0) teks = o.dataset.nama + ' masih berisi ' + n + ' siswa. Siswa baru akan bergabung dengan mereka.\n\nLanjutkan proses kenaikan kelas?';
+    return confirm(teks);
+}
+document.addEventListener('DOMContentLoaded', peringatanTujuan);
 function terapkanTujuan(v) {
     document.querySelectorAll('.cek-siswa').forEach(function (c) {
         if (c.dataset.status === 'naik' || c.dataset.status === 'lulus') c.checked = c.dataset.tujuan === v;

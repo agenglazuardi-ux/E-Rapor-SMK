@@ -55,7 +55,7 @@ class KenaikanController extends Controller
             'naik.*' => 'integer',
         ], ['tujuan.required' => 'Pilih kelas tujuan atau Lulus.']);
 
-        $asal = Kelas::with('pengajars')->findOrFail($data['kelas_asal']);
+        $asal = Kelas::with('pengajars', 'jurusan')->findOrFail($data['kelas_asal']);
         $lulus = $data['tujuan'] === 'lulus';
         if ($lulus && $asal->tingkat !== 'XII') {
             return back()->with('error', 'Kelulusan hanya untuk siswa kelas XII.');
@@ -69,6 +69,9 @@ class KenaikanController extends Controller
             $tujuan = Kelas::where('id', '!=', $asal->id)->findOrFail($data['tujuan']);
             if ($tujuan->tingkat !== $tingkatTujuan) {
                 return back()->with('error', "Siswa kelas {$asal->tingkat} hanya dapat dinaikkan ke kelas tingkat {$tingkatTujuan}.");
+            }
+            if ($tujuan->jurusan_id !== $asal->jurusan_id) {
+                return back()->with('error', "Siswa {$asal->nama} hanya dapat dinaikkan ke kelas dengan jurusan yang sama ({$asal->jurusan?->kode}).");
             }
         }
         $siswas = $asal->siswas()->get();
