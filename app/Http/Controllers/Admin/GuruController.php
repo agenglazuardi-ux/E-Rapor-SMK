@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Guru;
 use App\Models\User;
+use App\Services\GuruExcel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -17,6 +18,24 @@ class GuruController extends Controller
             ->orderBy('nama')->paginate(15)->withQueryString();
 
         return view('admin.guru.index', compact('items'));
+    }
+
+    public function importForm()
+    {
+        return view('admin.guru.import', ['header' => GuruExcel::HEADER]);
+    }
+
+    public function import(Request $request, GuruExcel $excel)
+    {
+        $request->validate(['file' => 'required|file|mimes:xlsx,xls,csv|max:10240'], ['file.mimes' => 'File harus berformat .xlsx, .xls, atau .csv.']);
+        $hasil = $excel->import($request->file('file')->getRealPath(), $request->boolean('perbarui'));
+
+        return redirect()->route('admin.guru.import.form')->with('hasil_import', $hasil);
+    }
+
+    public function template(GuruExcel $excel)
+    {
+        return $excel->template();
     }
 
     public function create()

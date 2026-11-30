@@ -93,6 +93,7 @@ class EkskulController extends Controller
 
     private function authorizePembina(Request $request, Ekstrakurikuler $ekstrakurikuler): void
     {
-        abort_unless($ekstrakurikuler->guru_id === $request->user()->guru?->id, 403, 'Anda bukan pembina ekstrakurikuler ini.');
+        $guruId = $request->user()->guru?->id;
+        abort_unless($guruId !== null && $ekstrakurikuler->guru_id === $guruId, 403, 'Anda bukan pembina ekstrakurikuler ini.');
     }
 }

@@ -13,7 +13,7 @@
                 </select></div>
             <div class="col-md-6"><label class="form-label">Tanggal Rapor</label><input type="date" name="tanggal_rapor" class="form-control" value="{{ old('tanggal_rapor', $item->tanggal_rapor?->format('Y-m-d')) }}" data-testid="ta-tanggal-input"></div>
             <div class="col-md-6"><label class="form-label">Kepala Sekolah</label><input name="kepala_sekolah" class="form-control" value="{{ old('kepala_sekolah', $item->kepala_sekolah) }}" data-testid="ta-kepsek-input"></div>
-            <div class="col-md-6"><label class="form-label">NIP Kepala Sekolah</label><input name="nip_kepsek" class="form-control" value="{{ old('nip_kepsek', $item->nip_kepsek) }}" data-testid="ta-nip-kepsek-input"></div>
+            <div class="col-md-6"><label class="form-label">NIGTY Kepala Sekolah</label><input name="nip_kepsek" class="form-control" value="{{ old('nip_kepsek', $item->nip_kepsek) }}" data-testid="ta-nip-kepsek-input"></div>
         </div>
         <div class="mt-4 d-flex gap-2"><button class="btn btn-primary" data-testid="ta-submit-button">Simpan</button><a href="{{ route('admin.tahun-ajaran.index') }}" class="btn btn-light">Batal</a></div>
     </form>

@@ -8,7 +8,7 @@
         <thead><tr><th>Kegiatan Ekstrakurikuler</th><th>Guru Pembina</th><th>Anggota{{ $ta ? ' (TA '.$ta->label.')' : '' }}</th><th></th></tr></thead>
         <tbody>
         @forelse($items as $it)
-            <tr><td class="fw-semibold">{{ $it->nama }}</td><td>{{ $it->guru?->nama ?? '-' }}</td><td>{{ $it->anggotas_count }} siswa</td>
+            <tr><td class="fw-semibold">{{ $it->nama }}</td><td>{{ $it->guru?->nama ?? '' }}@unless($it->guru)<span class="text-muted fst-italic">Belum ada pembina</span>@endunless</td><td>{{ $it->anggotas_count }} siswa</td>
                 <td>@include('partials.actions', ['edit' => route('admin.ekstrakurikuler.edit', $it), 'delete' => route('admin.ekstrakurikuler.destroy', $it), 'tid' => 'ekstrakurikuler-'.$it->id])</td></tr>
         @empty
             <tr><td colspan="4" class="text-center text-muted py-4">Belum ada data.</td></tr>

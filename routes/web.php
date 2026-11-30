@@ -19,6 +19,10 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/', DashboardController::class)->name('dashboard');
+    Route::middleware('role:guru')->group(function () {
+        Route::get('/profil/data-diri', [ProfilController::class, 'dataDiri'])->name('profil.data-diri');
+        Route::put('/profil/data-diri', [ProfilController::class, 'simpanDataDiri'])->name('profil.data-diri.update');
+    });
     Route::get('/profil/password', [ProfilController::class, 'edit'])->name('profil.password');
     Route::put('/profil/password', [ProfilController::class, 'update'])->name('profil.password.update');
 
@@ -26,6 +30,9 @@ Route::middleware('auth')->group(function () {
         Route::resource('tahun-ajaran', Admin\TahunAjaranController::class)->except('show')->parameters(['tahun-ajaran' => 'tahunAjaran']);
         Route::post('tahun-ajaran/{tahunAjaran}/aktifkan', [Admin\TahunAjaranController::class, 'aktifkan'])->name('tahun-ajaran.aktifkan');
         Route::resource('jurusan', Admin\JurusanController::class)->except('show');
+        Route::get('guru/import', [Admin\GuruController::class, 'importForm'])->name('guru.import.form');
+        Route::post('guru/import', [Admin\GuruController::class, 'import'])->name('guru.import');
+        Route::get('guru/import/template', [Admin\GuruController::class, 'template'])->name('guru.import.template');
         Route::resource('guru', Admin\GuruController::class)->except('show');
         Route::resource('kelas', Admin\KelasController::class)->except('show')->parameters(['kelas' => 'kelas']);
         Route::get('siswa/import', [Admin\SiswaController::class, 'importForm'])->name('siswa.import.form');

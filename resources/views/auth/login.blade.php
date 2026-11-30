@@ -27,7 +27,7 @@
     <div class="login-form">
         <div class="login-card">
             <h2 class="fw-bold" style="color:var(--forest)">Masuk</h2>
-            <!-- <p class="text-muted mb-4">Gunakan NIP (guru), NIS (siswa), atau username admin.</p> -->
+            <!-- <p class="text-muted mb-4">Gunakan NIGTY (guru), NIS (siswa), atau username admin.</p> -->
             @include('partials.alerts')
             <form method="POST" action="{{ route('login.post') }}" data-testid="login-form">
                 @csrf

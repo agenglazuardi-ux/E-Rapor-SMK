@@ -7,11 +7,12 @@
         <h2>Daftar Guru</h2>
         <div class="d-flex gap-2">
             <form class="d-flex gap-2"><input name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari nama / NIP" data-testid="guru-search-input"><button class="btn btn-light" data-testid="guru-search-btn"><i class="bi bi-search"></i></button></form>
+            <a href="{{ route('admin.guru.import.form') }}" class="btn btn-accent" data-testid="import-guru-btn"><i class="bi bi-file-earmark-arrow-up me-1"></i>Import Excel</a>
             <a href="{{ route('admin.guru.create') }}" class="btn btn-primary" data-testid="add-guru-btn"><i class="bi bi-plus-lg me-1"></i>Tambah</a>
         </div>
     </div>
     <div class="table-responsive"><table class="table table-hover" data-testid="guru-table">
-        <thead><tr><th>NIP</th><th>Nama</th><th>L/P</th><th>Telepon</th><th>Mengajar</th><th>Wali Kelas</th><th>Ekstrakurikuler</th><th></th></tr></thead>
+        <thead><tr><th>NIGTY</th><th>Nama</th><th>L/P</th><th>Telepon</th><th>Mengajar</th><th>Wali Kelas</th><th>Ekstrakurikuler</th><th></th></tr></thead>
         <tbody>
         @forelse($items as $it)
             <tr><td class="font-monospace small">{{ $it->nip }}</td><td class="fw-semibold">{{ $it->nama }}</td><td>{{ $it->jenis_kelamin }}</td><td>{{ $it->telepon ?? '-' }}</td>

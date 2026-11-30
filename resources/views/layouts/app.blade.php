@@ -70,7 +70,10 @@
                 <a href="{{ route('chat.index') }}" class="{{ request()->routeIs('chat.*') ? 'active' : '' }}" data-testid="nav-chat"><i class="bi bi-chat-dots"></i> Pesan <span class="badge rounded-pill bg-danger ms-auto d-none" id="chat-badge" data-testid="chat-badge">0</span></a>
             @endif
             <div class="nav-label">Akun</div>
-            <a href="{{ route('profil.password') }}" class="{{ request()->routeIs('profil.*') ? 'active' : '' }}" data-testid="nav-ganti-password"><i class="bi bi-key"></i> Ganti Password</a>
+            @if($u->role === 'guru')
+                <a href="{{ route('profil.data-diri') }}" class="{{ request()->routeIs('profil.data-diri*') ? 'active' : '' }}" data-testid="nav-data-diri"><i class="bi bi-person-vcard"></i> Data Diri</a>
+            @endif
+            <a href="{{ route('profil.password') }}" class="{{ request()->routeIs('profil.password*') ? 'active' : '' }}" data-testid="nav-ganti-password"><i class="bi bi-key"></i> Ganti Password</a>
         </nav>
     </aside>
     <div class="sidebar-backdrop" onclick="document.getElementById('sidebar').classList.remove('open')"></div>

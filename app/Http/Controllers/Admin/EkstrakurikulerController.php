@@ -58,7 +58,7 @@ class EkstrakurikulerController extends Controller
     {
         return $request->validate([
             'nama' => 'required|string|max:255|unique:ekstrakurikulers,nama,'.$id,
-            'guru_id' => 'required|exists:gurus,id',
+            'guru_id' => 'nullable|exists:gurus,id',
         ], [], ['guru_id' => 'guru pembina']);
     }
 }

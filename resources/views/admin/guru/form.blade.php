@@ -6,7 +6,7 @@
     <form method="POST" action="{{ $item->exists ? route('admin.guru.update', $item) : route('admin.guru.store') }}">
         @csrf @if($item->exists) @method('PUT') @endif
         <div class="row g-3">
-            <div class="col-md-6"><label class="form-label">NIP (dipakai sebagai username)</label><input name="nip" class="form-control" value="{{ old('nip', $item->nip) }}" required data-testid="guru-nip-input"></div>
+            <div class="col-md-6"><label class="form-label">NIGTY (dipakai sebagai username)</label><input name="nip" class="form-control" value="{{ old('nip', $item->nip) }}" required data-testid="guru-nip-input"></div>
             <div class="col-md-6"><label class="form-label">Nama Lengkap & Gelar</label><input name="nama" class="form-control" value="{{ old('nama', $item->nama) }}" required data-testid="guru-nama-input"></div>
             <div class="col-md-6"><label class="form-label">Jenis Kelamin</label>
                 <select name="jenis_kelamin" class="form-select" data-testid="guru-jk-select">

@@ -67,7 +67,7 @@ SEKOLAH_KOTA=Jakarta
 SEKOLAH_TELEPON="(021) 000000"
 SEKOLAH_EMAIL=info@smkn1contoh.sch.id
 ```
-Nama & NIP kepala sekolah serta tanggal rapor diatur per Tahun Ajaran (menu Admin → Tahun Ajaran). Setelah mengubah `.env`, jalankan `php artisan config:clear`.
+Nama & NIGTY kepala sekolah serta tanggal rapor diatur per Tahun Ajaran (menu Admin → Tahun Ajaran). Setelah mengubah `.env`, jalankan `php artisan config:clear`.
 
 Logo sekolah memakai `public/logo.png` (kop rapor, sidebar, dan favicon).
 
