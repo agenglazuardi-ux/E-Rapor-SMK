@@ -34,6 +34,10 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($key);
+        if (Auth::user()->role === 'guru' && Auth::user()->guru?->status === 'nonaktif') {
+            Auth::logout();
+            throw ValidationException::withMessages(['username' => 'Akun guru ini sudah dinonaktifkan. Hubungi admin sekolah.']);
+        }
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard'));

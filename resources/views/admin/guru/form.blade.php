@@ -14,7 +14,7 @@
                     <option value="P" @selected(old('jenis_kelamin', $item->jenis_kelamin) === 'P')>Perempuan</option>
                 </select></div>
             <div class="col-md-6"><label class="form-label">Telepon</label><input name="telepon" class="form-control" value="{{ old('telepon', $item->telepon) }}" data-testid="guru-telepon-input"></div>
-            <div class="col-md-6"><label class="form-label">Password {{ $item->exists ? '(kosongkan jika tidak diubah)' : '(kosong = NIP)' }}</label><input type="password" name="password" class="form-control" data-testid="guru-password-input"></div>
+            <div class="col-md-6"><label class="form-label">Password {{ $item->exists ? '(kosongkan jika tidak diubah)' : '(kosong = NIGTY)' }}</label><input type="password" name="password" class="form-control" data-testid="guru-password-input"></div>
         </div>
         <div class="mt-4 d-flex gap-2"><button class="btn btn-primary" data-testid="guru-submit-button">Simpan</button><a href="{{ route('admin.guru.index') }}" class="btn btn-light">Batal</a></div>
     </form>

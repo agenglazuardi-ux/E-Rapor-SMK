@@ -22,7 +22,7 @@ class EkstrakurikulerController extends Controller
 
     public function create()
     {
-        return view('admin.ekstrakurikuler.form', ['item' => new Ekstrakurikuler, 'gurus' => Guru::orderBy('nama')->get()]);
+        return view('admin.ekstrakurikuler.form', ['item' => new Ekstrakurikuler, 'gurus' => Guru::pilihan()]);
     }
 
     public function store(Request $request)
@@ -34,7 +34,7 @@ class EkstrakurikulerController extends Controller
 
     public function edit(Ekstrakurikuler $ekstrakurikuler)
     {
-        return view('admin.ekstrakurikuler.form', ['item' => $ekstrakurikuler, 'gurus' => Guru::orderBy('nama')->get()]);
+        return view('admin.ekstrakurikuler.form', ['item' => $ekstrakurikuler, 'gurus' => Guru::pilihan($ekstrakurikuler->guru_id)]);
     }
 
     public function update(Request $request, Ekstrakurikuler $ekstrakurikuler)
@@ -58,7 +58,7 @@ class EkstrakurikulerController extends Controller
     {
         return $request->validate([
             'nama' => 'required|string|max:255|unique:ekstrakurikulers,nama,'.$id,
-            'guru_id' => 'nullable|exists:gurus,id',
+            'guru_id' => ['nullable', \Illuminate\Validation\Rule::exists('gurus', 'id')->where('status', 'aktif')],
         ], [], ['guru_id' => 'guru pembina']);
     }
 }

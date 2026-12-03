@@ -24,7 +24,8 @@ class ChatController extends Controller
     public function kontak(Request $request): JsonResponse
     {
         $saya = (int) $request->user()->id;
-        $kontak = User::whereIn('role', self::ROLE_CHAT)->where('id', '!=', $saya)->orderBy('name')->get(['id', 'name', 'role']);
+        $kontak = User::whereIn('role', self::ROLE_CHAT)->where('id', '!=', $saya)
+            ->where(fn ($q) => $q->where('role', '!=', 'guru')->orWhereHas('guru', fn ($g) => $g->where('status', 'aktif')))->orderBy('name')->get(['id', 'name', 'role']);
 
         $percakapan = ChatPercakapan::where('user_a_id', $saya)->orWhere('user_b_id', $saya)->get()
             ->keyBy(fn ($p) => (int) $p->user_a_id === $saya ? (int) $p->user_b_id : (int) $p->user_a_id);

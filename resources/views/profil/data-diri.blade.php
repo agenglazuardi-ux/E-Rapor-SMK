@@ -6,7 +6,7 @@
     <form method="POST" action="{{ route('profil.data-diri.update') }}" data-testid="data-diri-form">
         @csrf @method('PUT')
         <div class="mb-3">
-            <label class="form-label">NIP</label>
+            <label class="form-label">NIGTY</label>
             <input type="text" class="form-control" value="{{ $item->nip }}" disabled data-testid="data-diri-nip">
             <div class="form-text">NIGTY dipakai sebagai username login dan hanya bisa diubah oleh admin.</div>
         </div>

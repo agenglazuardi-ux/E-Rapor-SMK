@@ -110,11 +110,11 @@
             <div>Orang Tua/Wali<br><br>&nbsp;<div class="space"></div><div class="garis"></div></div>
             <div>{{ config('erapor.sekolah.kota') }}, {{ ($ta->tanggal_rapor ?? now())->translatedFormat('d F Y') }}<br>Wali Kelas<div class="space"></div>
                 <div class="nama">{{ $info['wali_nama'] ?? '..............................' }}</div>
-                <div class="nip">{{ config('erapor.label_nip_wali', 'NIGKY') }} {{ $info['wali_nip'] ?? '-' }}</div></div>
+                <div class="nip">{{ config('erapor.label_nip_wali', 'NIGTY') }} {{ $info['wali_nip'] ?? '-' }}</div></div>
         </div>
         <div class="ttd-kepsek">Mengetahui,<br>Kepala Sekolah<div class="space"></div>
             <div class="nama">{{ $ta->kepala_sekolah ?? '..............................' }}</div>
-            <div class="nip">{{ config('erapor.label_nip_kepsek', 'NIGTY') }} {{ $ta->nip_kepsek ?? '-' }}</div></div>
+            <div class="nip">{{ config('erapor.label_nip_kepsek', 'NIGKY') }} {{ $ta->nip_kepsek ?? '-' }}</div></div>
     </div>
     <div class="footer-layar">
         <span>{{ mb_strtoupper($siswa->nama) }} - {{ $info['kelas_nama'] ?? '-' }}</span>

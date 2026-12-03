@@ -22,7 +22,7 @@ class DashboardController extends Controller
         if ($user->role === 'admin') {
             $data['stats'] = [
                 'Siswa Aktif' => Siswa::where('status', 'aktif')->count(),
-                'Guru' => Guru::count(),
+                'Guru' => Guru::aktif()->count(),
                 'Kelas' => Kelas::count(),
                 'Mata Pelajaran' => Mapel::count(),
             ];

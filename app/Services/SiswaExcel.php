@@ -85,8 +85,14 @@ class SiswaExcel
             if ($ada && ! $perbarui) {
                 $errors[] = "NIS {$nis} sudah terdaftar.";
             }
-            if (! $ada && User::where('username', $nis)->exists()) {
-                $errors[] = "Username {$nis} sudah dipakai akun lain.";
+            // Akun siswa "yatim" (data siswa sudah terhapus, akun login masih ada) dipakai ulang, bukan ditolak.
+            $yatim = null;
+            if (! $ada && ($pemilik = User::where('username', $nis)->first())) {
+                if ($pemilik->role === 'siswa' && ! $pemilik->siswa) {
+                    $yatim = $pemilik;
+                } else {
+                    $errors[] = "Username {$nis} sudah dipakai akun lain.";
+                }
             }
             if ($errors) {
                 $hasil['gagal'][] = "Baris {$baris} ({$nama}): ".implode(' ', $errors);
@@ -106,13 +112,18 @@ class SiswaExcel
                 }
             }
 
-            $siswa = DB::transaction(function () use ($ada, $data, $nis) {
+            $siswa = DB::transaction(function () use ($ada, $data, $nis, $yatim) {
                 if ($ada) {
                     RiwayatKelas::bekukan([$ada]);
                     $ada->update($data);
                     $ada->user->update(['name' => $data['nama']]);
 
                     return $ada;
+                }
+                if ($yatim) {
+                    $yatim->update(['name' => $data['nama'], 'password' => Hash::make($nis, ['rounds' => 10])]);
+
+                    return $yatim->siswa()->create($data);
                 }
                 $user = User::create(['name' => $data['nama'], 'username' => $nis, 'role' => 'siswa', 'password' => Hash::make($nis, ['rounds' => 10])]);
 

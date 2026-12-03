@@ -54,7 +54,7 @@ class KelasController extends Controller
 
     private function formData(Kelas $item): array
     {
-        return ['item' => $item, 'jurusans' => Jurusan::orderBy('kode')->get(), 'gurus' => Guru::orderBy('nama')->get()];
+        return ['item' => $item, 'jurusans' => Jurusan::orderBy('kode')->get(), 'gurus' => Guru::pilihan($item->wali_kelas_id)];
     }
 
     private function validated(Request $request, ?int $id = null): array
@@ -63,7 +63,7 @@ class KelasController extends Controller
             'nama' => 'required|string|max:50|unique:kelas,nama,'.$id,
             'tingkat' => 'required|in:X,XI,XII',
             'jurusan_id' => 'required|exists:jurusans,id',
-            'wali_kelas_id' => 'nullable|exists:gurus,id',
+            'wali_kelas_id' => ['nullable', \Illuminate\Validation\Rule::exists('gurus', 'id')->where('status', 'aktif')],
         ]);
     }
 }

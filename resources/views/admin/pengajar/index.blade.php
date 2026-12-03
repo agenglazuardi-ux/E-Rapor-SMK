@@ -16,7 +16,7 @@
         <thead><tr><th>Kelas</th><th>Mata Pelajaran</th><th>Guru</th><th></th></tr></thead>
         <tbody>
         @forelse($items as $it)
-            <tr><td class="fw-bold">{{ $it->kelas->nama }}</td><td>{{ $it->mapel->nama }}</td><td>{{ $it->guru->nama }}</td>
+            <tr><td class="fw-bold">{{ $it->kelas->nama }}</td><td>{{ $it->mapel->nama }}</td><td>{{ $it->guru->nama }}@if($it->guru->status === 'nonaktif') <span class="badge text-bg-warning" title="Alihkan ke guru aktif">Guru nonaktif</span>@endif</td>
                 <td>@include('partials.actions', ['edit' => route('admin.pengajar.edit', $it), 'delete' => route('admin.pengajar.destroy', $it), 'tid' => 'pengajar-'.$it->id])</td></tr>
         @empty
             <tr><td colspan="4" class="text-center text-muted py-4">Belum ada data.</td></tr>

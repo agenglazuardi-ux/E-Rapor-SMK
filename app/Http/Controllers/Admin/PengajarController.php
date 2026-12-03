@@ -57,7 +57,7 @@ class PengajarController extends Controller
     {
         return [
             'item' => $item,
-            'gurus' => Guru::orderBy('nama')->get(),
+            'gurus' => Guru::pilihan($item->guru_id),
             'mapels' => Mapel::orderBy('urutan')->get(),
             'kelas' => Kelas::orderBy('nama')->get(),
         ];
@@ -66,7 +66,7 @@ class PengajarController extends Controller
     private function validated(Request $request, ?int $id = null): array
     {
         return $request->validate([
-            'guru_id' => 'required|exists:gurus,id',
+            'guru_id' => ['required', \Illuminate\Validation\Rule::exists('gurus', 'id')->where('status', 'aktif')],
             'kelas_id' => 'required|exists:kelas,id',
             'mapel_id' => ['required', 'exists:mapels,id', Rule::unique('pengajars')->where('kelas_id', $request->kelas_id)->ignore($id)],
         ], ['mapel_id.unique' => 'Mapel ini sudah memiliki guru pengajar di kelas tersebut.']);

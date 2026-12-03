@@ -3,7 +3,7 @@
 @section('eyebrow', 'Data Master')
 @section('content')
 <div class="panel">
-    <div class="panel-head"><h2>Daftar Mata Pelajaran & KKM</h2><a href="{{ route('admin.mapel.create') }}" class="btn btn-primary" data-testid="add-mapel-btn"><i class="bi bi-plus-lg me-1"></i>Tambah</a></div>
+    <div class="panel-head"><h2>Daftar Mata Pelajaran & KKM</h2><div class="d-flex gap-2"><a href="{{ route('admin.mapel.import.form') }}" class="btn btn-accent" data-testid="import-mapel-btn"><i class="bi bi-file-earmark-arrow-up me-1"></i>Import Excel</a><a href="{{ route('admin.mapel.create') }}" class="btn btn-primary" data-testid="add-mapel-btn"><i class="bi bi-plus-lg me-1"></i>Tambah</a></div></div>
     <div class="table-responsive"><table class="table table-hover" data-testid="mapel-table">
         <thead><tr><th>Kode</th><th>Mata Pelajaran</th><th>Kelompok</th><th>KKM</th><th>Urutan</th><th></th></tr></thead>
         <tbody>

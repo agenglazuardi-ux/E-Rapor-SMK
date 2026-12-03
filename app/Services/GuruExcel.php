@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class GuruExcel
 {
-    public const HEADER = ['NIP', 'Nama Lengkap', 'L/P', 'Telepon'];
+    public const HEADER = ['NIGTY', 'Nama Lengkap', 'L/P', 'Telepon'];
 
     public function template(): StreamedResponse
     {
@@ -54,8 +54,14 @@ class GuruExcel
             if ($ada && ! $perbarui) {
                 $errors[] = "NIGTY {$nip} sudah terdaftar.";
             }
-            if (! $ada && User::where('username', $nip)->exists()) {
-                $errors[] = "Username {$nip} sudah dipakai akun lain.";
+            // Akun guru "yatim" (data guru sudah terhapus, akun login masih ada) dipakai ulang, bukan ditolak.
+            $yatim = null;
+            if (! $ada && ($pemilik = User::where('username', $nip)->first())) {
+                if ($pemilik->role === 'guru' && ! $pemilik->guru) {
+                    $yatim = $pemilik;
+                } else {
+                    $errors[] = "Username {$nip} sudah dipakai akun lain.";
+                }
             }
             if ($errors) {
                 $hasil['gagal'][] = "Baris {$baris} ({$nama}): ".implode(' ', $errors);
@@ -64,10 +70,16 @@ class GuruExcel
 
             $data = ['nip' => $nip, 'nama' => $nama, 'jenis_kelamin' => $jk, 'telepon' => $telepon];
 
-            DB::transaction(function () use ($ada, $data, $nip) {
+            DB::transaction(function () use ($ada, $data, $nip, $yatim) {
                 if ($ada) {
                     $ada->update($data);
                     $ada->user->update(['name' => $data['nama']]);
+
+                    return;
+                }
+                if ($yatim) {
+                    $yatim->update(['name' => $data['nama'], 'password' => Hash::make($nip, ['rounds' => 10])]);
+                    $yatim->guru()->create($data);
 
                     return;
                 }

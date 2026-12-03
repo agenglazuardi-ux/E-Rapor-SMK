@@ -6,7 +6,7 @@
     <form method="POST" action="{{ $item->exists ? route('admin.kelas.update', $item) : route('admin.kelas.store') }}">
         @csrf @if($item->exists) @method('PUT') @endif
         <div class="row g-3">
-            <div class="col-md-6"><label class="form-label">Nama Kelas</label><input name="nama" class="form-control" value="{{ old('nama', $item->nama) }}" placeholder="X TKJ 1" required data-testid="kelas-nama-input"></div>
+            <div class="col-md-6"><label class="form-label">Nama Kelas</label><input name="nama" class="form-control" value="{{ old('nama', $item->nama) }}" placeholder="X A TKJ " required data-testid="kelas-nama-input"></div>
             <div class="col-md-6"><label class="form-label">Tingkat</label>
                 <select name="tingkat" class="form-select" data-testid="kelas-tingkat-select">
                     @foreach(['X', 'XI', 'XII'] as $t)<option @selected(old('tingkat', $item->tingkat) === $t)>{{ $t }}</option>@endforeach

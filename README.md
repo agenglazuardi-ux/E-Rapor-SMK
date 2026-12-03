@@ -14,7 +14,7 @@ Aplikasi E-Rapor untuk SMK berbasis **Kurikulum Merdeka**: kelola data master, i
 | **Admin – Import/Export** | Import ratusan siswa sekaligus dari Excel (.xlsx/.xls/.csv) + template, export data siswa ke Excel |
 | **Admin – Kenaikan Kelas** | Naikkan siswa per kelas sekaligus, centang/hapus centang untuk tinggal kelas, kelulusan kelas XII (status Lulus/Alumni), salin penugasan guru ke kelas baru |
 
-Fitur lain: login dengan username (NIP/NIS), pembatasan percobaan login (5x → kunci 15 menit), ganti password, rapor format A4 siap cetak (kop sekolah, identitas, fase E/F, nilai & capaian kompetensi, ekstrakurikuler, absensi, tanda tangan orang tua, wali kelas, kepala sekolah).
+Fitur lain: login dengan username (NIGTY/NIS), pembatasan percobaan login (5x → kunci 15 menit), ganti password, rapor format A4 siap cetak (kop sekolah, identitas, fase E/F, nilai & capaian kompetensi, ekstrakurikuler, absensi, tanda tangan orang tua, wali kelas, kepala sekolah).
 
 ## Kebutuhan
 - PHP **8.2+** (ekstensi: pdo_mysql, mbstring, xml, curl, zip, **gd**, bcmath, intl). Di XAMPP aktifkan `extension=gd` dan `extension=zip` di `php.ini`.
@@ -55,7 +55,7 @@ Buka http://127.0.0.1:8000
 | Guru | `199002202015031003` | `guru123` |
 | Siswa | `2025001` s/d `2025005` | `siswa123` |
 
-Guru/siswa baru yang ditambahkan admin: username = NIP/NIS, password default = NIP/NIS (bila dikosongkan). **Segera ganti password admin dan password default lainnya setelah instalasi.**
+Guru/siswa baru yang ditambahkan admin: username = NIGTY (guru) / NIS (siswa), password default = sama dengan username (bila dikosongkan). **Segera ganti password admin dan password default lainnya setelah instalasi.**
 
 ## Identitas Sekolah
 Atur di `.env`:

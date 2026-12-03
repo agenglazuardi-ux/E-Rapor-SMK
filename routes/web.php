@@ -16,7 +16,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 });
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'aktif'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/', DashboardController::class)->name('dashboard');
     Route::middleware('role:guru')->group(function () {
@@ -30,6 +30,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('tahun-ajaran', Admin\TahunAjaranController::class)->except('show')->parameters(['tahun-ajaran' => 'tahunAjaran']);
         Route::post('tahun-ajaran/{tahunAjaran}/aktifkan', [Admin\TahunAjaranController::class, 'aktifkan'])->name('tahun-ajaran.aktifkan');
         Route::resource('jurusan', Admin\JurusanController::class)->except('show');
+        Route::post('guru/{guru}/status', [Admin\GuruController::class, 'toggleStatus'])->name('guru.status');
         Route::get('guru/import', [Admin\GuruController::class, 'importForm'])->name('guru.import.form');
         Route::post('guru/import', [Admin\GuruController::class, 'import'])->name('guru.import');
         Route::get('guru/import/template', [Admin\GuruController::class, 'template'])->name('guru.import.template');
@@ -43,6 +44,9 @@ Route::middleware('auth')->group(function () {
         Route::resource('siswa', Admin\SiswaController::class)->except('show');
         Route::get('kenaikan-kelas', [Admin\KenaikanController::class, 'index'])->name('kenaikan.index');
         Route::post('kenaikan-kelas', [Admin\KenaikanController::class, 'proses'])->name('kenaikan.proses');
+        Route::get('mapel/import', [Admin\MapelController::class, 'importForm'])->name('mapel.import.form');
+        Route::post('mapel/import', [Admin\MapelController::class, 'import'])->name('mapel.import');
+        Route::get('mapel/import/template', [Admin\MapelController::class, 'template'])->name('mapel.import.template');
         Route::resource('mapel', Admin\MapelController::class)->except('show');
         Route::resource('pengajar', Admin\PengajarController::class)->except('show');
         Route::resource('ekstrakurikuler', Admin\EkstrakurikulerController::class)->except('show')->parameters(['ekstrakurikuler' => 'ekstrakurikuler']);
