@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EkskulController;
 use App\Http\Controllers\NilaiController;
+use App\Http\Controllers\NilaiTengahController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\RaporController;
 use App\Http\Controllers\WaliKelasController;
@@ -43,6 +44,7 @@ Route::middleware(['auth', 'aktif'])->group(function () {
         Route::resource('siswa', Admin\SiswaController::class)->except('show');
         Route::get('kenaikan-kelas', [Admin\KenaikanController::class, 'index'])->name('kenaikan.index');
         Route::post('kenaikan-kelas', [Admin\KenaikanController::class, 'proses'])->name('kenaikan.proses');
+        Route::get('nilai-uts', [Admin\NilaiUtsController::class, 'index'])->name('nilai-uts.index');
         Route::get('mapel/import', [Admin\MapelController::class, 'importForm'])->name('mapel.import.form');
         Route::post('mapel/import', [Admin\MapelController::class, 'import'])->name('mapel.import');
         Route::get('mapel/import/template', [Admin\MapelController::class, 'template'])->name('mapel.import.template');
@@ -55,6 +57,10 @@ Route::middleware(['auth', 'aktif'])->group(function () {
         Route::get('/nilai', [NilaiController::class, 'index'])->name('nilai.index');
         Route::get('/nilai/{pengajar}', [NilaiController::class, 'edit'])->name('nilai.edit');
         Route::post('/nilai/{pengajar}', [NilaiController::class, 'update'])->name('nilai.update');
+
+        Route::get('/nilai-uts', [NilaiTengahController::class, 'index'])->name('uts.index');
+        Route::get('/nilai-uts/{pengajar}', [NilaiTengahController::class, 'edit'])->name('uts.edit');
+        Route::post('/nilai-uts/{pengajar}', [NilaiTengahController::class, 'update'])->name('uts.update');
 
         Route::get('/ekskul', [EkskulController::class, 'index'])->name('ekskul.index');
         Route::get('/ekskul/{ekstrakurikuler}', [EkskulController::class, 'edit'])->name('ekskul.edit');
@@ -70,5 +76,6 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     });
 
     Route::get('/rapor-saya', [RaporController::class, 'saya'])->middleware('role:siswa')->name('rapor.saya');
+    Route::get('/nilai-uts-saya', [NilaiTengahController::class, 'saya'])->middleware('role:siswa')->name('uts.saya');
     Route::get('/rapor/{siswa}/cetak', [RaporController::class, 'cetak'])->name('rapor.cetak');
 });

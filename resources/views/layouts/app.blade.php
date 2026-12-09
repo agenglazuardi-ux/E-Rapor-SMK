@@ -52,9 +52,11 @@
                 <a href="{{ route('admin.kenaikan.index') }}" class="{{ request()->routeIs('admin.kenaikan.*') ? 'active' : '' }}" data-testid="nav-kenaikan"><i class="bi bi-arrow-up-circle"></i> Kenaikan Kelas</a>
                 <div class="nav-label">Rapor</div>
                 <a href="{{ route('wali.index') }}" class="{{ request()->routeIs('wali.*') ? 'active' : '' }}" data-testid="nav-rapor-kelas"><i class="bi bi-printer"></i> Rekap & Cetak Rapor</a>
+                <a href="{{ route('admin.nilai-uts.index') }}" class="{{ request()->routeIs('admin.nilai-uts.*') ? 'active' : '' }}" data-testid="nav-admin-nilai-uts"><i class="bi bi-clipboard-check"></i> Nilai UTS</a>
             @elseif($u->role === 'guru')
                 <div class="nav-label">Penilaian</div>
                 <a href="{{ route('nilai.index') }}" class="{{ request()->routeIs('nilai.*') ? 'active' : '' }}" data-testid="nav-input-nilai"><i class="bi bi-pencil-square"></i> Input Nilai</a>
+                <a href="{{ route('uts.index') }}" class="{{ request()->routeIs('uts.index', 'uts.edit') ? 'active' : '' }}" data-testid="nav-nilai-uts"><i class="bi bi-clipboard-check"></i> Nilai UTS</a>
                 <div class="nav-label">Wali Kelas</div>
                 <a href="{{ route('wali.index') }}" class="{{ request()->routeIs('wali.*') ? 'active' : '' }}" data-testid="nav-wali-kelas"><i class="bi bi-person-workspace"></i> Kelas Perwalian</a>
                 @if($u->guru?->ekstrakurikulers()->exists())
@@ -64,6 +66,7 @@
             @else
                 <div class="nav-label">Akademik</div>
                 <a href="{{ route('rapor.saya') }}" class="{{ request()->routeIs('rapor.saya') ? 'active' : '' }}" data-testid="nav-rapor-saya"><i class="bi bi-file-earmark-text"></i> Rapor Saya</a>
+                <a href="{{ route('uts.saya') }}" class="{{ request()->routeIs('uts.saya') ? 'active' : '' }}" data-testid="nav-uts-saya"><i class="bi bi-clipboard-check"></i> Nilai UTS</a>
             @endif
             <div class="nav-label">Akun</div>
             @if($u->role === 'guru')

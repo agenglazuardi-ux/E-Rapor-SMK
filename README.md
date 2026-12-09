@@ -7,10 +7,9 @@ Aplikasi E-Rapor untuk SMK berbasis **Kurikulum Merdeka**: kelola data master, i
 | Peran | Fitur |
 |---|---|
 | **Admin** | Tahun ajaran & semester (aktifkan), jurusan, guru, kelas + wali kelas, siswa, mata pelajaran (kelompok Umum/Kejuruan/Muatan Lokal + KKM), penugasan guru pengajar, ekstrakurikuler + pembina, rekap & cetak rapor semua kelas |
-| **Guru** | Input nilai akhir & capaian kompetensi (tertinggi/terendah) untuk mapel & kelas yang diajar; kelola anggota & keterangan ekstrakurikuler yang dibina |
+| **Guru** | Input nilai akhir & capaian kompetensi; input **nilai UTS** (tengah semester) per mapel & kelas (tertinggi/terendah) untuk mapel & kelas yang diajar; kelola anggota & keterangan ekstrakurikuler yang dibina |
 | **Wali Kelas** (guru) | Input absensi (sakit/izin/alpa) & catatan wali kelas, keputusan naik/tinggal/lulus (semester Genap), leger nilai kelas (jumlah, rata-rata, ranking, nilai < KKM ditandai merah), cetak rapor siswa |
-| **Siswa** | Lihat rapor per semester & cetak / simpan PDF (alumni tetap bisa login melihat rapor lama) |
-| **Admin & Guru** | Chat internal antar admin/guru (pesan 1-ke-1, penanda belum dibaca) |
+| **Siswa** | Lihat nilai UTS (rapor bayangan, hanya lihat); lihat rapor per semester & cetak / simpan PDF (alumni tetap bisa login melihat rapor lama) |
 | **Admin – Import/Export** | Import ratusan siswa sekaligus dari Excel (.xlsx/.xls/.csv) + template, export data siswa ke Excel |
 | **Admin – Kenaikan Kelas** | Naikkan siswa per kelas sekaligus, centang/hapus centang untuk tinggal kelas, kelulusan kelas XII (status Lulus/Alumni), salin penugasan guru ke kelas baru |
 
@@ -44,7 +43,7 @@ php artisan serve
 ```
 Buka http://127.0.0.1:8000
 
-> **Gunakan `php artisan migrate`, bukan import `database/erapor_smk.sql`.** Berkas SQL tersebut adalah dump lama dan belum memuat tabel/kolom terbaru (ekstrakurikuler, chat, keputusan kenaikan kelas). Karena `SESSION_DRIVER=database`, tabel `sessions` juga harus ada (dibuat oleh migrasi).
+> **Gunakan `php artisan migrate`, bukan import `database/erapor_smk.sql`.** Berkas SQL tersebut adalah dump lama dan belum memuat tabel/kolom terbaru (ekstrakurikuler, keputusan kenaikan kelas). Karena `SESSION_DRIVER=database`, tabel `sessions` juga harus ada (dibuat oleh migrasi).
 
 ## Akun Default (dari seeder)
 | Peran | Username | Password |
@@ -88,16 +87,17 @@ Menu **Admin → Import Siswa (Excel)** → *Unduh Template* → isi data (satu 
 - Baris yang salah tidak menggagalkan seluruh import; daftar barisnya ditampilkan agar bisa diperbaiki.
 - Menu **Siswa → Export Excel** mengunduh data siswa sesuai filter.
 
+## Nilai UTS (Rapor Bayangan)
+Nilai tengah semester untuk memantau perkembangan siswa. **Hanya dilihat di aplikasi, tidak dicetak, dan tidak masuk rapor resmi, leger, ranking, maupun kenaikan kelas** (disimpan di tabel terpisah `nilai_tengahs`).
+- **Guru**: menu **Nilai UTS** → pilih mapel & kelas → isi nilai 0–100 dan catatan singkat (opsional). Mengosongkan nilai dan catatan menghapus isiannya.
+- **Admin**: menu **Nilai UTS** (bagian Rapor) → pilih tahun ajaran dan kelas → tabel nilai semua siswa per mapel (hanya lihat), lengkap dengan jumlah yang sudah terisi per mapel.
+- **Siswa**: menu **Nilai UTS** → lihat nilai per mata pelajaran (nilai di bawah KKM berwarna merah), bisa memilih tahun ajaran/semester.
+- Nilai UTS Ganjil dan Genap terpisah otomatis, mengikuti tahun ajaran/semester yang aktif saat guru menginput.
+
 ## Ekstrakurikuler
 - Admin membuat daftar ekstrakurikuler dan menunjuk guru pembina.
 - Pembina menambah anggota per tahun ajaran dan mengisi keterangan (maks. 500 karakter) untuk tiap siswa; anggota bisa dikeluarkan dengan mencentangnya.
 - Ekstrakurikuler yang diikuti tampil di rapor siswa pada semester tersebut.
-
-## Chat Internal
-Menu **Chat** tersedia untuk admin dan guru (siswa tidak memiliki akses).
-- Percakapan 1-ke-1 antar admin/guru, dengan penanda pesan belum dibaca di menu.
-- Halaman chat memperbarui pesan dengan polling berkala; pesan disimpan sebagai teks biasa di database (`chat_percakapan`, `chat_pesan`), jadi jangan dipakai untuk informasi rahasia.
-- Pengiriman dibatasi 60 pesan per menit, maksimal 2000 karakter per pesan.
 
 ## Kenaikan Kelas & Kelulusan (akhir tahun ajaran)
 1. Pastikan semua nilai & rapor semester Genap sudah selesai. Wali kelas mengisi **keputusan** (naik/tinggal/lulus) di halaman Absensi & Catatan semester Genap; ini menjadi pilihan awal saat proses kenaikan.
@@ -134,7 +134,6 @@ app/Http/Controllers/NilaiController.php           input nilai guru
 app/Http/Controllers/WaliKelasController.php       absensi, catatan, keputusan, leger
 app/Http/Controllers/RaporController.php           rapor siswa & cetak
 app/Http/Controllers/EkskulController.php          anggota & keterangan ekstrakurikuler (pembina)
-app/Http/Controllers/ChatController.php            chat admin/guru
 app/Http/Controllers/Admin/KenaikanController.php  kenaikan kelas & kelulusan
 app/Services/SiswaExcel.php                        import/export/template Excel
 app/Models/RiwayatKelas.php                        riwayat kelas per semester
@@ -148,7 +147,7 @@ routes/web.php                                     daftar route
 ```
 
 ## Tabel Database
-`users`, `tahun_ajarans`, `jurusans`, `gurus`, `kelas`, `siswas`, `mapels`, `pengajars`, `nilais`, `rapor_siswas` (absensi, catatan wali, keputusan & kelas tujuan), `riwayat_kelas` (kelas & wali per semester), `ekstrakurikulers`, `ekstrakurikuler_siswas`, `chat_percakapan`, `chat_pesan`, serta tabel bawaan Laravel (`sessions`, `cache`, `jobs`).
+`users`, `tahun_ajarans`, `jurusans`, `gurus`, `kelas`, `siswas`, `mapels`, `pengajars`, `nilais`, `nilai_tengahs` (nilai UTS), `rapor_siswas` (absensi, catatan wali, keputusan & kelas tujuan), `riwayat_kelas` (kelas & wali per semester), `ekstrakurikulers`, `ekstrakurikuler_siswas`, serta tabel bawaan Laravel (`sessions`, `cache`, `jobs`).
 
 ## Catatan Keamanan
 - Jangan mengunggah file `.env` ke repositori atau membagikannya; gunakan `.env.example` sebagai acuan.
